@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RAJGROUP - PDF Bill To Excel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#061426;--panel:#15283d;--panel2:#0d1b2c;--gold:#ffc51c;--gold2:#ff9d00;--blue:#00a9ff;--blue2:#1465ff;--white:#f8fbff;--muted:#c8d6ea;--line:rgba(255,255,255,.14);}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 20% 0%,#183452 0,#08172a 42%,#030a12 100%);color:var(--white);min-height:100vh;padding:28px}.wrap{max-width:1240px;margin:auto}.hero{display:flex;gap:28px;align-items:center;margin-bottom:28px}.logoBox{width:310px;height:210px;border-radius:26px;padding:18px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:0 22px 60px rgba(0,0,0,.35),inset 0 0 0 1px var(--line)}.logoBox img{width:100%;height:100%;object-fit:contain;border-radius:18px;background:#050505}.title h1{margin:0;font-size:46px;line-height:1.04;letter-spacing:-1px}.title .raj{color:var(--gold)}.title .grp{color:var(--blue)}.title p{font-size:18px;line-height:1.45;color:var(--muted);max-width:780px}.panel{background:linear-gradient(145deg,rgba(32,57,84,.96),rgba(18,36,57,.96));border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.28)}h2{margin:0 0 18px;font-size:27px}.groupGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px;margin:16px 0 24px}.groupBtn{border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 12px;background:linear-gradient(145deg,#0d1d31,#122942);color:#fff;font-weight:900;letter-spacing:.3px;cursor:pointer;transition:.22s;box-shadow:0 8px 24px rgba(0,0,0,.22)}.groupBtn:hover{transform:translateY(-3px) scale(1.02);border-color:var(--gold);box-shadow:0 14px 34px rgba(255,197,28,.22),0 0 0 2px rgba(255,197,28,.12)}.groupBtn.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07111f;border-color:#ffe58a;box-shadow:0 16px 38px rgba(255,184,0,.36)}.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 20px}.fileLabel{display:inline-flex;align-items:center;gap:10px;border:1px dashed rgba(255,255,255,.38);padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.05);cursor:pointer;font-weight:800}.fileLabel:hover{border-color:var(--blue);background:rgba(0,169,255,.10)}input[type=file]{display:none}.convert{border:0;border-radius:14px;padding:15px 24px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#061426;font-weight:1000;cursor:pointer;transition:.22s;box-shadow:0 12px 28px rgba(255,180,0,.32)}.convert:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(255,180,0,.5)}.convert:disabled{opacity:.45;cursor:not-allowed;transform:none}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.card{background:rgba(5,15,28,.72);border:1px solid var(--line);border-radius:14px;padding:14px}.card b{display:block;color:#fff}.card span{font-size:26px;font-weight:1000;color:var(--gold)}#log{height:172px;overflow:auto;background:#020b14;border-radius:16px;padding:18px;color:#e8f4ff;font-family:Consolas,monospace;white-space:pre-wrap}.note{color:#b7c8dd;font-size:14px;margin-top:12px;line-height:1.45}.hiddenServer{display:none}@media(max-width:800px){body{padding:14px}.hero{display:block}.logoBox{width:100%;max-width:320px;margin-bottom:18px}.title h1{font-size:34px}.cards{grid-template-columns:1fr 1fr}.groupGrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logoBox"><img src="assets/rajgroup-logo.png" alt="RAJGROUP Logo"></div>
+    <div class="title"><h1><span class="raj">RAJ</span><span class="grp">GROUP</span><br>PDF BILL TO EXCEL</h1><p>Group button select karo, PDF bills choose karo, aur Excel download karo. Excel folder me code update karoge to refresh par latest RAJ CODE load hoga.</p></div>
+  </div>
+  <div class="panel">
+    <h2>1) Group Select Karo</h2>
+    <div id="groupGrid" class="groupGrid"></div>
+    <h2>2) PDF Select Karo</h2>
+    <div class="controls"><label class="fileLabel">📄 PDF files select karo<input id="pdfFiles" type="file" accept="application/pdf" multiple></label><button id="convertBtn" class="convert">Convert Excel</button></div>
+    <div class="cards"><div class="card"><b>Selected Group</b><span id="selectedGroup">-</span></div><div class="card"><b>RAJ Codes</b><span id="codeCount">0</span></div><div class="card"><b>PDF Files</b><span id="pdfCount">0</span></div><div class="card"><b>Rows Found</b><span id="rowCount">0</span></div></div>
+    <div id="log">Ready...</div>
+    <div class="note">Strong auto-update ke liye ZIP extract karke <b>START_SERVER.bat</b> run karo, phir browser me jo page khule usme kaam karo. Direct HTML open karne par browser security ki wajah se Excel auto-load block ho sakta hai.</div>
+  </div>
+</div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let groups=[], selected=null, selectedMap=new Map();
+const $=id=>document.getElementById(id);
+function log(s){$('log').textContent += "\n"+s; $('log').scrollTop=$('log').scrollHeight}
+function clean(v){return (v==null?'':String(v)).trim()}
+function norm(v){return clean(v).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+async function loadManifest(){try{const r=await fetch('manifest.json?ts='+Date.now());groups=await r.json();renderGroups();log('Groups loaded: '+groups.length)}catch(e){log('ERROR: manifest.json load nahi hua. START_SERVER.bat run karo. '+e.message)}}
+function renderGroups(){const grid=$('groupGrid');grid.innerHTML='';groups.forEach(g=>{const b=document.createElement('button');b.className='groupBtn';b.textContent=g.name;b.onclick=()=>selectGroup(g,b);grid.appendChild(b)})}
+async function selectGroup(g,btn){document.querySelectorAll('.groupBtn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selected=g;$('selectedGroup').textContent=g.name;$('codeCount').textContent='...';selectedMap=await loadCodes(g.file);$('codeCount').textContent=selectedMap.size;log('Selected '+g.name+' | RAJ Codes: '+selectedMap.size)}
+async function loadCodes(path){const r=await fetch(path+'?ts='+Date.now());const buf=await r.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});let sname=wb.SheetNames.find(n=>n.toUpperCase().includes('RAJ'))||wb.SheetNames[0];let rows=XLSX.utils.sheet_to_json(wb.Sheets[sname],{header:1,defval:''});let map=new Map();rows.forEach(row=>{let vals=row.map(clean).filter(Boolean);if(vals.length>=2){let k=norm(vals[0]), v=vals[1]; if(k && !['COMPANYCODE','CODE','RAJCODE','ITEMCODE'].includes(k)) map.set(k,v)}});return map}
+$('pdfFiles').addEventListener('change',e=>{$('pdfCount').textContent=e.target.files.length});
+$('convertBtn').onclick=async()=>{try{if(!selected){alert('Pehle group button select karo');return}const files=[...$('pdfFiles').files];if(!files.length){alert('PDF select karo');return}$('rowCount').textContent='0';$('log').textContent='Processing...';let all=[];for(const f of files){log('Reading PDF: '+f.name);let rows=await parsePdf(f);rows.forEach(r=>{r['Source PDF']=f.name;let key=norm(r['Company Code']);r['RAJ Code']=selectedMap.get(key)||selectedMap.get(norm(r['Description of Goods'].split(/\s+/)[0]))||''});all.push(...rows);log('Rows found: '+rows.length)}$('rowCount').textContent=all.length;if(!all.length){alert('Data detect nahi hua. PDF format alag ho sakta hai.');return}let cols=['Source PDF','Sr. No.','No. Of Packing','Company Code','RAJ Code','Description of Goods','HSN/SAC','Quantity','UOM','GST Rate','MRP','Rate','Amount'];let ws=XLSX.utils.json_to_sheet(all,{header:cols});let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'PDF_Converted');XLSX.writeFile(wb,selected.name+'_PDF_Converted.xlsx');log('DONE: Excel download complete.')}catch(e){console.error(e);log('ERROR: '+e.message);alert('Error: '+e.message)}};
+async function parsePdf(file){const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let lines=[];for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const tc=await page.getTextContent();let map={};tc.items.forEach(i=>{let y=Math.round(i.transform[5]);(map[y]=map[y]||[]).push({x:i.transform[4],t:i.str})});Object.keys(map).sort((a,b)=>b-a).forEach(y=>{let line=map[y].sort((a,b)=>a.x-b.x).map(i=>i.t).join(' ').replace(/\s+/g,' ').trim();if(line)lines.push(line)})}return buildRows(lines)}
+function buildRows(lines){let rows=[],cur=null;for(const line of lines){let up=line.toUpperCase();if(up.includes('SR. NO')||up.includes('DESCRIPTION OF GOODS')||up.includes('HSN/SAC'))continue;if(/^\s*\d+\b/.test(line)){if(cur)rows.push(cur);cur={'Sr. No.':'','No. Of Packing':'','Company Code':'','Description of Goods':'','HSN/SAC':'','Quantity':'','UOM':'','GST Rate':'','MRP':'','Rate':'','Amount':''};let t=line.split(/\s+/);cur['Sr. No.']=t[0]||'';cur['No. Of Packing']=t[1]||'';let h=t.findIndex((x,i)=>i>1 && /^\d{4,8}$/.test(x));if(h<0)h=t.length;let desc=t.slice(2,h).join(' ');cur['Description of Goods']=desc;cur['Company Code']=/\d/.test((desc.split(/\s+/)[0]||''))?desc.split(/\s+/)[0]:'';cur['HSN/SAC']=t[h]||'';cur['Quantity']=t[h+1]||'';cur['UOM']=t[h+2]||'';cur['GST Rate']=t[h+3]||'';cur['MRP']=t[h+4]||'';cur['Rate']=t[h+5]||'';cur['Amount']=t[h+6]||''}else if(cur){cur['Description of Goods']+=(cur['Description of Goods']?'\n':'')+line}}
+if(cur)rows.push(cur);return rows.filter(r=>r['Company Code']&&/\d/.test(r['Company Code']))}
+loadManifest();
+</script>
+</body>
+</html>
